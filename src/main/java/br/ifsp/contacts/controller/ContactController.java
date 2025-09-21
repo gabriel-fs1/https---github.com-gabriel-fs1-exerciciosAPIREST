@@ -2,8 +2,11 @@ package br.ifsp.contacts.controller;
 
 import br.ifsp.contacts.model.Contact;
 import br.ifsp.contacts.repository.ContactRepository;
+import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -11,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/contacts")
+@Validated
 public class ContactController {
 
     /**
@@ -60,7 +64,8 @@ public class ContactController {
      * com os dados JSON enviados no corpo da requisição.
      */
     @PostMapping
-    public Contact createContact(@RequestBody Contact contact) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public Contact createContact(@Valid @RequestBody Contact contact) {
         return contactRepository.save(contact);
     }
 
@@ -80,6 +85,7 @@ public class ContactController {
         existingContact.setNome(updatedContact.getNome());
         existingContact.setTelefone(updatedContact.getTelefone());
         existingContact.setEmail(updatedContact.getEmail());
+        existingContact.setAddresses(updatedContact.getAddresses());
 
         // Salvar alterações
         return contactRepository.save(existingContact);
